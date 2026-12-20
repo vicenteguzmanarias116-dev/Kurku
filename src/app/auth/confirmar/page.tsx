@@ -13,16 +13,14 @@ export default function ConfirmarPage() {
     const refresh_token = hash.get("refresh_token");
     const next = new URLSearchParams(window.location.search).get("next") ?? "";
     const dest = next.startsWith("/acceso/") && !next.includes("//") ? next : "/dashboard";
-    if (!access_token || !refresh_token) {
-      setError(true);
-      return;
-    }
-    createClient()
-      .auth.setSession({ access_token, refresh_token })
-      .then(({ error: e }) => {
-        if (e) setError(true);
-        else window.location.replace(dest);
-      });
+    const session =
+      access_token && refresh_token
+        ? createClient().auth.setSession({ access_token, refresh_token })
+        : Promise.resolve({ error: true });
+    session.then(({ error: e }) => {
+      if (e) setError(true);
+      else window.location.replace(dest);
+    });
   }, []);
   return (
     <main className="flex min-h-screen items-center justify-center p-6 text-center text-sm text-ink-2">

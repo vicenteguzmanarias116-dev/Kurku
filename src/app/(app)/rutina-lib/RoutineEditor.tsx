@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { rajdhani } from "../fonts";
 import { Card, Button } from "../ui";
 import { saveRoutine } from "./actions";
@@ -49,8 +49,8 @@ export default function RoutineEditor({
 
   const snapshot = JSON.stringify({ title, subtitle, days, info });
   // rutina nueva (plantilla): se puede guardar de inmediato
-  const savedSnapshot = useRef(isNew ? "" : snapshot);
-  const dirty = snapshot !== savedSnapshot.current;
+  const [savedSnapshot, setSavedSnapshot] = useState(isNew ? "" : snapshot);
+  const dirty = snapshot !== savedSnapshot;
 
   useEffect(() => {
     if (!dirty) return;
@@ -85,7 +85,7 @@ export default function RoutineEditor({
       try {
         const clean = cleanRoutine(days, info);
         await saveRoutine(athleteId, { title, subtitle, ...clean });
-        savedSnapshot.current = snapshot;
+        setSavedSnapshot(snapshot);
         setSaved(true);
       } catch (e) {
         setError(e instanceof Error ? e.message : "No se pudo guardar.");

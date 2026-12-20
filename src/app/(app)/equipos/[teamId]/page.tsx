@@ -1,3 +1,4 @@
+import { todayYmd } from "@/lib/date";
 import Link from "next/link";
 import { rajdhani } from "../../fonts";
 import { Badge, Empty, LinkButton } from "../../ui";
@@ -13,7 +14,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ t
     teamAthletes(teamId),
     teamGroups(teamId),
   ]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayYmd();
 
   const [{ data: checkins }, { data: routines }, { data: events }] = await Promise.all([
     supabase.from("health_checkins").select("athlete_id").eq("team_id", teamId).eq("checkin_date", today),

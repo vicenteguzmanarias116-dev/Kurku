@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireUser, isAdmin } from "@/lib/auth";
 import { isMissingFunction } from "@/lib/teams";
 import PageHead from "../../PageHead";
+import TeamInvite from "../../atletas/TeamInvite";
 import { removeMember, setMemberRole } from "../actions";
 import { Card, Select, Button } from "../../ui";
 
@@ -40,6 +41,8 @@ export default async function MiembrosPage() {
   return (
     <div className="max-w-lg space-y-6">
       <PageHead eyebrow="Staff · Atletas" title="Miembros del equipo" />
+
+      {profile?.team_id && <TeamInvite supabase={supabase} teamId={profile.team_id} />}
 
       <Card className="p-0">
         <div className="divide-y divide-line">

@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { useOrigin } from "@/lib/useOrigin";
 import { Button } from "../ui";
 import { calendarFeedToken } from "./actions";
 
 /** Suscribirse al calendario de Kurku desde Google / Apple Calendar. */
 export default function CalendarFeed({ initialToken }: { initialToken: string | null }) {
   const [token, setToken] = useState(initialToken);
-  const [origin, setOrigin] = useState("");
+  const origin = useOrigin();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  useEffect(() => setOrigin(window.location.origin), []);
 
   const url = token && origin ? `${origin}/api/ical/${token}.ics` : "";
   const get = (renew: boolean) =>

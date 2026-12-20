@@ -1,3 +1,4 @@
+import { daysAgo, localNow, wallIso } from "@/lib/date";
 import Link from "next/link";
 import { requireUser, isStaff } from "@/lib/auth";
 import { rajdhani } from "../fonts";
@@ -43,11 +44,11 @@ async function AthleteHome({
     .maybeSingle();
   const myAthleteId = myAthlete?.id;
 
-  const weekday = new Date().getDay();
-  const dow = (new Date().getDay() + 6) % 7;
-  const monday = new Date();
+  const weekday = localNow().getDay();
+  const dow = (localNow().getDay() + 6) % 7;
+  const monday = localNow();
   monday.setDate(monday.getDate() - dow);
-  const weekStart = monday.toISOString().slice(0, 10);
+  const weekStart = localYmd(monday);
 
   const [checkin, { data: routine }, { data: checkRow }, { data: nextEvents }, { data: myGroupRows }] = await Promise.all([
     getTodayCheckinStatus(supabase, profile),
@@ -66,7 +67,7 @@ async function AthleteHome({
     supabase
       .from("events")
       .select("*")
-      .gte("starts_at", new Date().toISOString())
+      .gte("starts_at", wallIso())
       .order("starts_at")
       .limit(30),
     myAthleteId
@@ -101,9 +102,9 @@ async function AthleteHome({
     (!e.athlete_id && !e.group_id) || e.athlete_id === myAthleteId || (!!e.group_id && myGroups.has(e.group_id));
   let pendingDebriefs: Ev[] = [];
   if (myAthleteId) {
-    const since = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+    const since = daysAgo(2);
     const [{ data: recent }, { data: myLogs }] = await Promise.all([
-      supabase.from("events").select("*").gte("starts_at", `${since}T00:00:00Z`).lte("starts_at", new Date().toISOString()).order("starts_at", { ascending: false }),
+      supabase.from("events").select("*").gte("starts_at", `${since}T00:00:00Z`).lte("starts_at", wallIso()).order("starts_at", { ascending: false }),
       supabase.from("session_logs").select("event_id").eq("athlete_id", myAthleteId).gte("log_date", since),
     ]);
     const logged = new Set((myLogs ?? []).map((l) => l.event_id as string | null));
@@ -140,7 +141,7 @@ async function AthleteHome({
   return (
     <div className="space-y-6">
       <WelcomeModal show={welcome} />
-      <PageHead eyebrow={new Date().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })} title="Hoy" />
+      <PageHead eyebrow={localNow().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })} title="Hoy" />
 
       {nextComp && (
         <Link

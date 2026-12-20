@@ -4,6 +4,8 @@
 //   strain    = carga semanal × monotonía
 //   ACWR      = carga de los últimos 7 días / promedio semanal de los últimos 28
 
+import { localNow } from "./date.ts";
+
 export type LogLite = {
   athlete_id: string;
   log_date: string; // YYYY-MM-DD
@@ -28,7 +30,7 @@ export type LoadStats = {
 };
 
 /** Indicadores de un deportista a partir de sus sesiones (pasar al menos 28 días). */
-export function loadStats(logs: LogLite[], today = new Date()): LoadStats {
+export function loadStats(logs: LogLite[], today = localNow()): LoadStats {
   const d7 = ymd(addDays(today, -6));
   const d28 = ymd(addDays(today, -27));
   const end = ymd(today);
@@ -46,6 +48,9 @@ export function loadStats(logs: LogLite[], today = new Date()): LoadStats {
     }
   }
   const chronic = sum28 / 4;
+  // con menos de 3 semanas de historial el agudo:crónico sale 4.00 (falsa sobrecarga)
+  const d21 = ymd(addDays(today, -21));
+  const hasHistory = logs.some((l) => l.log_date <= d21);
   const days = Array.from({ length: 7 }, (_, i) => daily.get(ymd(addDays(today, -i))) ?? 0);
   const mean = week / 7;
   const sd = Math.sqrt(days.reduce((s, v) => s + (v - mean) ** 2, 0) / 7);
@@ -55,7 +60,7 @@ export function loadStats(logs: LogLite[], today = new Date()): LoadStats {
     minutes,
     sessions,
     chronic,
-    acwr: chronic > 0 ? week / chronic : null,
+    acwr: hasHistory && chronic > 0 ? week / chronic : null,
     monotony,
     strain: monotony != null ? week * monotony : null,
   };
@@ -64,7 +69,7 @@ export function loadStats(logs: LogLite[], today = new Date()): LoadStats {
 export type WeekPoint = { start: string; label: string; load: number; minutes: number; sessions: number };
 
 /** Carga por semana (lunes a domingo), de la más antigua a la actual. */
-export function weeklySeries(logs: LogLite[], weeks = 8, today = new Date()): WeekPoint[] {
+export function weeklySeries(logs: LogLite[], weeks = 8, today = localNow()): WeekPoint[] {
   const monday = addDays(today, -((today.getDay() + 6) % 7));
   const out: WeekPoint[] = [];
   for (let w = weeks - 1; w >= 0; w--) {

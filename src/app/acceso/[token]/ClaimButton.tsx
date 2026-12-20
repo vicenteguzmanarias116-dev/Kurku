@@ -10,7 +10,7 @@ function Submit({ name }: { name: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="cut-corner w-full bg-[#FF5A36] px-4 py-3 text-sm font-semibold uppercase tracking-wide text-[#05080D] transition-all hover:scale-[1.03] hover:bg-[#ff7154] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:pointer-events-none disabled:opacity-60"
+      className="rounded-lg w-full bg-brand-strong px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-all hover:scale-[1.03] hover:bg-brand-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong disabled:pointer-events-none disabled:opacity-60"
     >
       {pending ? "Entrando…" : `Entrar como ${name}`}
     </button>
@@ -22,7 +22,7 @@ export default function ClaimButton({ token, name }: { token: string; name: stri
   return (
     <form action={action}>
       <input type="hidden" name="token" value={token} />
-      {error && <p className="mb-3 text-xs text-[#FF5A36]">{error}</p>}
+      {error && <p className="mb-3 text-xs text-brand-text">{error}</p>}
       <Submit name={name} />
     </form>
   );

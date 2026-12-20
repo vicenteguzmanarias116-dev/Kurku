@@ -1,5 +1,6 @@
 "use server";
 
+import { localNow } from "@/lib/date";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, isStaff } from "@/lib/auth";
@@ -120,7 +121,7 @@ export async function submitResponse(formId: string, raw: Record<string, unknown
   if (fErr) return { error: friendly(fErr.message) };
   if (!form) return { error: "Este formulario ya no existe." };
 
-  const now = new Date();
+  const now = localNow();
   const set = new Set((assigned ?? []).map((a) => `${a.form_id}:${a.athlete_id}`));
   if (!formAppliesTo(form, me.id, now.getDay(), set)) return { error: "Este formulario no te toca hoy." };
 

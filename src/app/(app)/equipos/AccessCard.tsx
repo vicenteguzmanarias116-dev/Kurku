@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { useOrigin } from "@/lib/useOrigin";
 import { rajdhani } from "../fonts";
 import { Button, Card } from "../ui";
 import { athleteInviteLink, emailAthleteInvite } from "./actions";
@@ -22,13 +23,12 @@ export default function AccessCard({
   highlight?: boolean;
 }) {
   const [token, setToken] = useState(initialToken);
-  const [origin, setOrigin] = useState("");
+  const origin = useOrigin();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState<string | null>(null);
-  useEffect(() => setOrigin(window.location.origin), []);
 
   const link = token && origin ? `${origin}/acceso/${token}` : "";
   const first = athleteName.split(" ")[0];

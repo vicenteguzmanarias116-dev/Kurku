@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 import { Card, CardHeader, Empty } from "../../../../ui";
 import TrendChart from "../../../../atletas/[id]/TrendChart";
 import { MOOD, SLEEP, SORE, scaleWord } from "../../../../salud/scale";
@@ -54,7 +55,7 @@ export default async function AthleteHealthPage({
     respByForm.get(r.form_id)!.push(r);
   }
   const todayKey = localYmd();
-  const weekday = new Date().getDay();
+  const weekday = localNow().getDay();
   const fmt = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short" });
 

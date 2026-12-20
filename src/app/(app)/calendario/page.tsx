@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { requireUser, isStaff } from "@/lib/auth";
@@ -42,7 +43,7 @@ export default async function CalendarioPage({
   const { supabase, profile } = await requireUser();
   const staff = isStaff(profile);
   const sp = await searchParams;
-  const anchor = sp.d && !Number.isNaN(Date.parse(sp.d)) ? new Date(`${sp.d.slice(0, 10)}T12:00:00`) : new Date();
+  const anchor = sp.d && !Number.isNaN(Date.parse(sp.d)) ? new Date(`${sp.d.slice(0, 10)}T12:00:00`) : localNow();
   const dayView = sp.vista === "dia";
   const week = sp.vista === "semana";
   const vistaNow: "mes" | "semana" | "dia" = dayView ? "dia" : week ? "semana" : "mes";
@@ -115,7 +116,7 @@ export default async function CalendarioPage({
   }));
 
   const monthStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-  const todayKey = ymd(new Date());
+  const todayKey = ymd(localNow());
   let days: { key: string; num: number; inMonth: boolean; isToday: boolean }[];
   let label: string;
   let prevD: string, nextD: string;

@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 // Tipos de evento del calendario (migración 0025).
 
 export const EVENT_KINDS = {
@@ -37,7 +38,7 @@ export function appliesToAthlete(e: EventTarget, athleteId: string, groupIds: Se
 }
 
 /** Días que faltan hasta una fecha ISO (0 = hoy). */
-export function daysUntil(iso: string, today = new Date()) {
+export function daysUntil(iso: string, today = localNow()) {
   const a = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const d = new Date(iso);
   const b = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());

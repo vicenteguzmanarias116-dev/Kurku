@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 // Formularios que arma el coach (migración 0023_forms_groups_invites.sql).
 
 export type QuestionType = "scale" | "number" | "text" | "choice" | "yesno";
@@ -150,6 +151,6 @@ export const FORM_TEMPLATE: Pick<Form, "title" | "description" | "questions"> = 
 };
 
 /** Fecha local "YYYY-MM-DD" (el deportista responde "hoy" en su zona). */
-export function localYmd(d = new Date()) {
+export function localYmd(d = localNow()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }

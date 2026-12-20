@@ -92,13 +92,20 @@ export default function EventDialog({
     }, 0);
   }
 
-  useEffect(() => {
-    const dlg = ref.current;
-    if (!dlg) return;
+  const [prevRange, setPrevRange] = useState<typeof range>(null);
+  if (range !== prevRange) {
+    setPrevRange(range);
     if (range) {
       setFrom(range.from);
       setTo(range.to);
       setError(null);
+    }
+  }
+
+  useEffect(() => {
+    const dlg = ref.current;
+    if (!dlg) return;
+    if (range) {
       if (!dlg.open) dlg.showModal();
     } else if (dlg.open) {
       dlg.close();

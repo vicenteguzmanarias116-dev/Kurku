@@ -1,5 +1,6 @@
 "use server";
 
+import { daysAgo, todayYmd } from "@/lib/date";
 import Anthropic from "@anthropic-ai/sdk";
 import { revalidatePath } from "next/cache";
 import { eventIsFor, staffContext, teamGroups, getAthlete } from "../../data";
@@ -9,7 +10,6 @@ import { weekStart } from "@/lib/week";
 const MODEL = "claude-opus-5-5";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const ago = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 
 export async function generateWeeklySummary(
   teamId: string,
@@ -31,7 +31,7 @@ export async function generateWeeklySummary(
     return { error: `${athlete.full_name.split(" ")[0]} aún no autorizó el uso de IA con sus datos (se activa en su cuenta).` };
   }
 
-  const from28 = ago(27);
+  const from28 = daysAgo(27);
   const [{ data: logs }, { data: checkins }, { data: events }, groups] = await Promise.all([
     supabase
       .from("session_logs")
@@ -43,14 +43,14 @@ export async function generateWeeklySummary(
       .from("health_checkins")
       .select("checkin_date, sleep_hours, sleep_quality, mood, soreness_overall, notes")
       .eq("athlete_id", athleteId)
-      .gte("checkin_date", ago(6))
+      .gte("checkin_date", daysAgo(6))
       .order("checkin_date"),
     supabase
       .from("events")
       .select("title, kind, starts_at, athlete_id, group_id, planned_minutes")
       .eq("team_id", teamId)
-      .gte("starts_at", `${ago(6)}T00:00:00Z`)
-      .lte("starts_at", `${new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)}T23:59:59Z`)
+      .gte("starts_at", `${daysAgo(6)}T00:00:00Z`)
+      .lte("starts_at", `${daysAgo(-7)}T23:59:59Z`)
       .order("starts_at"),
     teamGroups(teamId),
   ]);
@@ -61,7 +61,7 @@ export async function generateWeeklySummary(
   }[];
   const stats = loadStats(allLogs);
   const mine = (events ?? []).filter(eventIsFor(athleteId, groups));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayYmd();
 
   const data = {
     deportista: { nombre: athlete.full_name, clase: athlete.boat_class },
@@ -75,7 +75,7 @@ export async function generateWeeklySummary(
       monotonia: stats.monotony != null ? Number(stats.monotony.toFixed(2)) : null,
     },
     sesiones_ultimos_7_dias: allLogs
-      .filter((l) => l.log_date >= ago(6))
+      .filter((l) => l.log_date >= daysAgo(6))
       .map((l) => ({ fecha: l.log_date, titulo: l.title, min: l.duration_min, rpe: l.rpe, sensacion_1a5: l.feeling, notas: l.notes })),
     check_ins_salud_7_dias: checkins ?? [],
     eventos_planificados: mine.map((e) => ({ fecha: e.starts_at.slice(0, 16), tipo: e.kind, titulo: e.title })),

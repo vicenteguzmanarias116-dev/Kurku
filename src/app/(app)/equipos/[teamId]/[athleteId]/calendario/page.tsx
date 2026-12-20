@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 import Link from "next/link";
 import CalendarMonth, { type RoutineDayChip } from "../../../../calendario/CalendarMonth";
 import type { Days } from "../../../../rutina-lib/types";
@@ -32,13 +33,13 @@ export default async function AthleteCalendarPage({
     teamGroups(teamId),
   ]);
 
-  const anchor = sp.d && /^\d{4}-\d{2}(-\d{2})?$/.test(sp.d) ? new Date(`${sp.d.slice(0, 7)}-01T12:00:00`) : new Date();
+  const anchor = sp.d && /^\d{4}-\d{2}(-\d{2})?$/.test(sp.d) ? new Date(`${sp.d.slice(0, 7)}-01T12:00:00`) : localNow();
   const monthStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
   const lastOfMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0);
   const lead = (monthStart.getDay() + 6) % 7; // lunes = 0
   const gridStart = addDays(monthStart, -lead);
   const weeks = Math.ceil((lead + lastOfMonth.getDate()) / 7);
-  const todayKey = ymd(new Date());
+  const todayKey = ymd(localNow());
   const days = Array.from({ length: weeks * 7 }, (_, i) => {
     const d = addDays(gridStart, i);
     return { key: ymd(d), num: d.getDate(), inMonth: d.getMonth() === monthStart.getMonth(), isToday: ymd(d) === todayKey };

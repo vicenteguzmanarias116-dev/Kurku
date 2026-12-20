@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 import Link from "next/link";
 import { requireUser, isStaff } from "@/lib/auth";
 import { answerText, formAppliesTo, localYmd, weekdaysLabel, type Answers, type Form } from "@/lib/forms";
@@ -13,7 +14,7 @@ export default async function FormulariosPage({ searchParams }: { searchParams: 
   const { supabase, user, profile } = await requireUser();
   const sp = await searchParams;
   const today = localYmd();
-  const weekday = new Date().getDay();
+  const weekday = localNow().getDay();
 
   const { data: formsData, error } = await supabase.from("forms").select("*").order("created_at");
   if (error) {
@@ -53,7 +54,7 @@ export default async function FormulariosPage({ searchParams }: { searchParams: 
     return (
       <div className="max-w-2xl space-y-4">
         <PageHead
-          eyebrow={new Date().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })}
+          eyebrow={localNow().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })}
           title="Formularios de hoy"
           subtitle="Los arma tu coach. Respóndelos cada día que te tocan."
         />

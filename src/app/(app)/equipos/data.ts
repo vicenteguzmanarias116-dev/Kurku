@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { requireUser, isStaff } from "@/lib/auth";
@@ -79,7 +80,7 @@ export const getAthlete = cache(async (teamId: string, athleteId: string): Promi
 export function ageFrom(birthdate: string | null) {
   if (!birthdate) return null;
   const b = new Date(`${birthdate}T12:00:00`);
-  const now = new Date();
+  const now = localNow();
   let age = now.getFullYear() - b.getFullYear();
   if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;
   return age;

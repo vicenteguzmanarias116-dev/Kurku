@@ -1,3 +1,4 @@
+import { daysAgo } from "@/lib/date";
 import { Card, Empty } from "../../../../ui";
 import LoadView, { type SessionLog } from "../../../../sesiones/LoadView";
 import { athleteHref, getAthlete, staffContext } from "../../../data";
@@ -7,7 +8,7 @@ import SectionHead from "../SectionHead";
 export default async function AthleteLoadPage({ params }: { params: Promise<{ teamId: string; athleteId: string }> }) {
   const { teamId, athleteId } = await params;
   const [{ supabase }, athlete] = await Promise.all([staffContext(), getAthlete(teamId, athleteId)]);
-  const since = new Date(Date.now() - 70 * 86400000).toISOString().slice(0, 10);
+  const since = daysAgo(70);
   const { data, error } = await supabase
     .from("session_logs")
     .select("id, athlete_id, event_id, log_date, title, duration_min, rpe, feeling, notes, coach_seen_at")

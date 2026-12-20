@@ -1,3 +1,4 @@
+import { localNow } from "@/lib/date";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/auth";
@@ -34,7 +35,7 @@ export default async function StaffPanel({
   welcome: boolean;
 }) {
   const teamId = profile.team_id!;
-  const now = new Date();
+  const now = localNow();
   const today = localYmd(now);
   const weekday = now.getDay();
   const d28 = localYmd(new Date(now.getTime() - 27 * 86400000));

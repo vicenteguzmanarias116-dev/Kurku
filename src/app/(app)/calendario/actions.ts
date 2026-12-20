@@ -1,5 +1,6 @@
 "use server";
 
+import { todayYmd } from "@/lib/date";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, isStaff } from "@/lib/auth";
@@ -285,7 +286,7 @@ export async function saveDebrief(input: DebriefInput): Promise<{ error?: string
       .from("session_logs")
       .upsert({ ...row, event_id: ev.id, title: ev.title, log_date: String(ev.starts_at).slice(0, 10) }, { onConflict: "event_id,athlete_id" }));
   } else {
-    const date = input.date && DATE_RE.test(input.date) ? input.date : new Date().toISOString().slice(0, 10);
+    const date = input.date && DATE_RE.test(input.date) ? input.date : todayYmd();
     const title = String(input.title || "").trim().slice(0, 200) || "Sesión libre";
     ({ error } = await supabase.from("session_logs").insert({ ...row, title, log_date: date }));
   }

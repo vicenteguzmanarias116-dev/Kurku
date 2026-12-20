@@ -1,3 +1,4 @@
+import { todayYmd } from "@/lib/date";
 import Link from "next/link";
 import { Card, CardHeader, Empty } from "../../../ui";
 import TrendChart from "../../../atletas/[id]/TrendChart";
@@ -25,7 +26,7 @@ export default async function AthleteSummaryPage({
 }) {
   const { teamId, athleteId } = await params;
   const [{ supabase }, a, groups] = await Promise.all([staffContext(), getAthlete(teamId, athleteId), teamGroups(teamId)]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayYmd();
 
   const [{ data: summaryRow }, { data: consentRow }] = await Promise.all([
     supabase.from("weekly_summaries").select("summary").eq("athlete_id", athleteId).eq("week_start", weekStart()).maybeSingle(),

@@ -1,15 +1,9 @@
 "use server";
 
+import { weekStart } from "@/lib/week";
 import { revalidatePath } from "next/cache";
 import { requireUser, isStaff } from "@/lib/auth";
 import type { Days, InfoSection } from "./types";
-
-function weekStart(d = new Date()) {
-  const day = (d.getDay() + 6) % 7; // lunes=0
-  const monday = new Date(d);
-  monday.setDate(d.getDate() - day);
-  return monday.toISOString().slice(0, 10);
-}
 
 export async function saveRoutine(
   athleteId: string,
