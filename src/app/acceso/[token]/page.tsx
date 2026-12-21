@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { display as rajdhani, mono } from "../../fonts";
 import ClaimButton from "./ClaimButton";
+import ClaimSignup from "./ClaimSignup";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -20,9 +21,14 @@ export default async function AccesoPage({ params }: { params: Promise<{ token: 
   } = await supabase.auth.getUser();
 
   const mine = !!info?.mine;
+  // correo que el coach ya escribió (migración 0028; sin ella se pide)
+  let knownEmail: string | null = null;
+  if (info && !info.claimed && !user) {
+    const { data } = await supabase.rpc("invite_email", { p_token: token });
+    knownEmail = (data as string | null) || null;
+  }
 
   const first = info?.athlete_name.split(" ")[0] ?? "";
-  const next = encodeURIComponent(`/acceso/${token}`);
   const btn =
     "rounded-lg inline-block w-full bg-brand-strong px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-all hover:scale-[1.03] hover:bg-brand-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong";
 
@@ -65,14 +71,7 @@ export default async function AccesoPage({ params }: { params: Promise<{ token: 
                 <p className="text-sm text-ink-2">Este link ya fue usado. Si no fuiste tú, pídele a tu coach uno nuevo.</p>
               )
             ) : !user ? (
-              <div className="space-y-3">
-                <Link href={`/login?next=${next}&modo=registro`} className={btn}>
-                  Crear mi contraseña
-                </Link>
-                <Link href={`/login?next=${next}`} className="block text-sm text-ink-2 hover:text-ink">
-                  Ya tengo cuenta en Kurku
-                </Link>
-              </div>
+              <ClaimSignup token={token} name={info.athlete_name} knownEmail={knownEmail} />
             ) : (
               <ClaimButton token={token} name={first} />
             )}

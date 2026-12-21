@@ -22,6 +22,14 @@ export default function ClaimButton({ token, name }: { token: string; name: stri
   return (
     <form action={action}>
       <input type="hidden" name="token" value={token} />
+      <input
+        type="password"
+        name="password"
+        minLength={6}
+        autoComplete="new-password"
+        placeholder="Crea tu contraseña (opcional)"
+        className="mb-3 w-full rounded-lg border border-line-strong bg-sunken px-4 py-3 text-sm text-ink outline-none placeholder:text-ink-3 focus:border-brand-strong"
+      />
       {error && <p className="mb-3 text-xs text-brand-text">{error}</p>}
       <Submit name={name} />
     </form>
